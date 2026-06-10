@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  /*
+    No sobreescribimos font-size en html/body para que la app respete
+    el tamaño de letra configurado en el móvil (Ajustes > Accesibilidad > Texto).
+    Tailwind usa rem en todos los tamaños, por lo que escalan automáticamente.
+  */
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    background-color: #f9fafb;
+    color: #111827;
+    font-size: 1rem;       /* base legible, escala con preferencias del sistema */
+    line-height: 1.5;
+  }
+
+  /* Área mínima de toque 44×44 px para botones (WCAG 2.5.5) */
+  button, [role="button"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

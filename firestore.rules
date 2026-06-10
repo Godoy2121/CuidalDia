@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /profiles/{profileId} {
+      allow read: if request.auth != null
+        && request.auth.uid in resource.data.members;
+
+      allow create: if request.auth != null;
+
+      // Miembro existente actualiza, O usuario nuevo que se añade a sí mismo (vía invitación)
+      allow delete: if request.auth != null
+        && request.auth.uid in resource.data.members
+        && resource.data.members[request.auth.uid].role == 'admin';
+
+      allow update: if request.auth != null && (
+        request.auth.uid in resource.data.members
+        ||
+        (
+          !(request.auth.uid in resource.data.members) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members']) &&
+          request.resource.data.members.keys().hasAll(resource.data.members.keys()) &&
+          request.auth.uid in request.resource.data.members
+        )
+      );
+
+      match /{subcollection}/{docId} {
+        allow read, write: if request.auth != null
+          && request.auth.uid in get(/databases/$(database)/documents/profiles/$(profileId)).data.members;
+      }
+    }
+
+    match /invites/{inviteId} {
+      allow read, create, update: if request.auth != null;
+    }
+
+    // Tokens FCM — cada usuario solo accede a los suyos
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
